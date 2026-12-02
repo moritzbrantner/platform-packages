@@ -6,7 +6,7 @@
     "build": "vite build"
   },
   "dependencies": {
-    "@moritzbrantner/ui": "git+https://github.com/moritzbrantner/ui.git#ddfad69b1b851cae1f4a0e23473df93602f793ca",
+    "@moritzbrantner/ui": "git+https://github.com/moritzbrantner/ui.git#eca8d75e2d701d4e3bc634bdf514f07769ef9fe6",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
