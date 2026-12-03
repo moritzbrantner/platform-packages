@@ -16,7 +16,7 @@
     "packages/upload-playbook"
   ],
   "overrides": {
-    "@moritzbrantner/ui": "git+https://github.com/moritzbrantner/ui.git#b53ec54b821e9ab8685e19b2fbe8099e64c4bfb5",
+    "@moritzbrantner/ui": "git+https://github.com/moritzbrantner/ui.git#0007ffcf920c076e9644a7f8cfda45d625de52f6",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
