@@ -50,9 +50,9 @@
   "devDependencies": {
     "@changesets/changelog-github": "1.0.1",
     "@changesets/cli": "3.1.0",
-    "@playwright/test": "1.65.2",
+    "@playwright/test": "1.66.0",
     "@testing-library/react": "16.3.3",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@types/react": "19.2.15",
     "@types/react-dom": "19.2.7",
     "@types/three": "0.187.0",

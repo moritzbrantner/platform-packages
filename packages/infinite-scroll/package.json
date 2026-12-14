@@ -37,7 +37,7 @@
   "devDependencies": {
     "@moritzbrantner/ui": "1.1.0",
     "@tanstack/react-query": "5.108.7",
-    "@tanstack/react-virtual": "3.14.33",
+    "@tanstack/react-virtual": "3.14.34",
     "@types/react": "19.2.15",
     "react": "19.3.1"
   },
