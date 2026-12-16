@@ -42,7 +42,7 @@ jobs:
       packages: read
       pages: write
       id-token: write
-    uses: moritzbrantner/reusable-workflows/.github/workflows/deploy-pages.yml@3b15546083e66aeba487a2e653e3ffaacbfe7220 # workflow-standard-v1.3
+    uses: moritzbrantner/reusable-workflows/.github/workflows/deploy-pages.yml@3ceb12f8e98b841679e3b7bf9613c6d4314118b2 # workflow-standard-v1.3
     with:
       working_directory: "pages/flat-design"
       bun_version: latest
