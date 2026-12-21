@@ -13,13 +13,11 @@ for (const [entry, consumers] of [
   test(`playground editors share the built ${entry} distribution`, async () => {
     const installed = Bun.resolveSync(entry, root);
     for (const consumer of consumers) {
-      const location = realpathSync(
-        path.join(
-          consumer === "graph-editor" ? root : playground,
-          "node_modules/@moritzbrantner",
-          consumer,
-        ),
-      );
+      // Source editors have no dist entry when install scripts are disabled.
+      // Resolve their manifests from the importer under either Bun linker.
+      const importer = consumer === "graph-editor" ? root : playground;
+      const manifestPath = Bun.resolveSync(`@moritzbrantner/${consumer}/package.json`, importer);
+      const location = path.dirname(realpathSync(manifestPath));
       expect(Bun.resolveSync(entry, location)).toBe(installed);
     }
     const manifest = await Bun.file(path.join(root, "node_modules", entry, "package.json")).json();
