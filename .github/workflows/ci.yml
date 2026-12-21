@@ -99,7 +99,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: moritzbrantner/reusable-workflows/.github/actions/merge-ready@123499ca4c735e84a26a65bbcc77ffbf129033b7
+      - uses: moritzbrantner/reusable-workflows/.github/actions/merge-ready@394f23fe96e9d7efe9a8dc5acf9cdca42acaf77b
         with:
           needs: ${{ toJSON(needs) }}
           required: '["verify", "validation-scope", "pages-validation"]'
