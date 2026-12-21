@@ -54,7 +54,7 @@
     "@moenarch/editor-core": "github:moritzbrantner/editor-core#5bfcb28a8532a4eb4084e9397b4faad9f9db9277",
     "@moritzbrantner/graph-editor": "github:moritzbrantner/graph-editor#31d8f30f47642e1b4137e331cc91eaa99d367c3a",
     "@moritzbrantner/ui": "github:moritzbrantner/ui#6b0d9688b6289134d80a71fc11efcf20e821da22",
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@testing-library/react": "16.3.3",
     "@types/node": "26.6.12",
     "@types/react": "19.2.15",
@@ -66,7 +66,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "tsup": "8.5.1",
-    "turbo": "2.11.16",
+    "turbo": "2.11.17",
     "typescript": "6.0.3",
     "vitest": "4.1.12"
   },
