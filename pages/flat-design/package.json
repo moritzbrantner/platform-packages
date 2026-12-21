@@ -6,7 +6,7 @@
     "build": "vite build"
   },
   "dependencies": {
-    "@moritzbrantner/ui": "git+https://github.com/moritzbrantner/ui.git#0966b687a9b7594d3de1fbf13358374df66f1082",
+    "@moritzbrantner/ui": "github:moritzbrantner/ui#6b0d9688b6289134d80a71fc11efcf20e821da22",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
@@ -14,8 +14,5 @@
     "@tailwindcss/vite": "4.3.5",
     "@vitejs/plugin-react": "6.3.1",
     "vite": "8.4.4"
-  },
-  "trustedDependencies": [
-    "@moritzbrantner/ui"
-  ]
+  }
 }

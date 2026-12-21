@@ -12,6 +12,16 @@
       "description": "@types/react-dom stays on 19.2 alongside the held @types/react.",
       "matchPackageNames": ["@types/react-dom"],
       "allowedVersions": "<19.3.0"
+    },
+    {
+      "description": "Bump built editor distributions from dist/<package> manually. Default branch digests point at source.",
+      "matchPackageNames": [
+        "@moenarch/editor-core",
+        "@moritzbrantner/graph-editor",
+        "@moritzbrantner/ui"
+      ],
+      "matchUpdateTypes": ["digest"],
+      "enabled": false
     }
   ]
 }
