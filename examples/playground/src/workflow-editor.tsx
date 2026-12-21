@@ -119,7 +119,7 @@ const initialDocument: WorkflowEditorDocument = normalizeWorkflowEditorDocument(
       targetPortId: "text",
     },
   ],
-});
+}).document;
 
 function WorkflowEditorPage() {
   const [document, setDocument] = useState(initialDocument);

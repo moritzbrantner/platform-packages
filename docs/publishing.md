@@ -79,18 +79,19 @@ Every publishable package under `packages/*` must have:
 
 ## Installing from another repository
 
-Consumers do not install from GitHub Packages and need no registry token, `.npmrc` scope entry or `GH_PACKAGES_TOKEN` (owner decision 2026-10-03). Owner packages are consumed as git source pins on a full commit SHA of the package's standalone repository:
+Consumers do not install from GitHub Packages and need no registry token, `.npmrc` scope entry or `GH_PACKAGES_TOKEN` (owner decision 2026-10-03). Use the full commit SHA of the built distribution for UI, Editor Core and Graph Editor. For example, the UI dependency looks like this.
 
 ```json
 {
   "dependencies": {
-    "@moritzbrantner/ui": "git+https://github.com/moritzbrantner/ui.git#<full-40-char-sha>"
-  },
-  "trustedDependencies": ["@moritzbrantner/ui"]
+    "@moritzbrantner/ui": "github:moritzbrantner/ui#<full-40-char-dist-sha>"
+  }
 }
 ```
 
-`trustedDependencies` lets bun run the package's `prepare` script, which builds it after install. Defining `trustedDependencies` replaces bun's built-in default allowlist, so add the pinned package to the consumer's existing list and keep every other package whose lifecycle scripts it still needs (for example `esbuild` or `sharp`). The producer repository needs a committed `bun.lock` and a `prepare` script of the form `bun install --frozen-lockfile --ignore-scripts && bun run build`.
+Find each revision with `gh api repos/moritzbrantner/<repo>/branches/dist/<repo> --jq .commit.sha` for `ui`, `editor-core` and `graph-editor`. These commits already contain runtime files and declarations. Leave them out of `trustedDependencies`. Keep source packages such as Timeline Editor and Workflow Editor trusted so Bun can run their builds.
+
+When refreshing the playground, update the root development pins, the playground and the standalone Flat Design Pages site together. The workspace overrides align published UI ranges and older built editor pins to one UI and Graph Editor instance. Keep the public package ranges intact. Regenerate `bun.lock`, run `bun test scripts/editor-distributions.test.ts` with scripts disabled on install, then verify the normal frozen install and build.
 
 Packages that live under `platform-packages/packages/*` cannot be pinned this way: bun cannot install a subdirectory of a git repository. A consumer that needs one of them must move to that package's standalone repository (for example `moritzbrantner/ui` instead of the legacy `packages/ui` 0.x line), or the package must first be extracted into its own repository. The GitHub Packages publishing described above remains for existing releases, but no consumer may depend on it.
 

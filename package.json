@@ -16,9 +16,10 @@
     "packages/upload-playbook"
   ],
   "overrides": {
-    "@moritzbrantner/ui": "git+https://github.com/moritzbrantner/ui.git#0966b687a9b7594d3de1fbf13358374df66f1082",
+    "@moritzbrantner/ui": "github:moritzbrantner/ui#6b0d9688b6289134d80a71fc11efcf20e821da22",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "@moritzbrantner/graph-editor": "github:moritzbrantner/graph-editor#31d8f30f47642e1b4137e331cc91eaa99d367c3a"
   },
   "scripts": {
     "build": "turbo run build",
@@ -50,6 +51,9 @@
   "devDependencies": {
     "@changesets/changelog-github": "1.0.1",
     "@changesets/cli": "3.2.0",
+    "@moenarch/editor-core": "github:moritzbrantner/editor-core#5bfcb28a8532a4eb4084e9397b4faad9f9db9277",
+    "@moritzbrantner/graph-editor": "github:moritzbrantner/graph-editor#31d8f30f47642e1b4137e331cc91eaa99d367c3a",
+    "@moritzbrantner/ui": "github:moritzbrantner/ui#6b0d9688b6289134d80a71fc11efcf20e821da22",
     "@playwright/test": "1.66.1",
     "@testing-library/react": "16.3.3",
     "@types/node": "26.6.12",
@@ -68,7 +72,6 @@
   },
   "trustedDependencies": [
     "@moritzbrantner/timeline-editor",
-    "@moritzbrantner/ui",
     "@moritzbrantner/workflow-editor"
   ]
 }

@@ -14,14 +14,12 @@ export default defineConfig({
   base: "/platform-packages/",
   plugins: [react(), tailwindcss()],
   resolve: {
+    // Resolve imports from workspace source against the focused Pages install.
+    dedupe: ["@moritzbrantner/ui"],
     alias: [
       {
         find: /^@moritzbrantner\/flat-design$/,
         replacement: path.resolve(workspaceRoot, "packages/flat-design/src/index.ts"),
-      },
-      {
-        find: /^@moritzbrantner\/ui$/,
-        replacement: path.resolve(nodeModules, "@moritzbrantner/ui/dist/index.js"),
       },
       {
         find: /^react$/,
