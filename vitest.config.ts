@@ -81,6 +81,8 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    // Node 25 and later define an empty `localStorage` that hides the one from jsdom.
+    execArgv: ["--no-experimental-webstorage"],
     maxWorkers: 2,
     globals: true,
     include: ["packages/*/src/**/*.test.ts", "packages/*/src/**/*.test.tsx"],
