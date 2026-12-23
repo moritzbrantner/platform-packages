@@ -51,18 +51,9 @@ Do not add new release automation unless it preserves the existing GitHub Packag
 - Playwright artifacts and coverage directories are ignored.
 - `bun run build`, `bun run typecheck`, and full `bun run verify` fan out across many workspace packages and can be expensive. For focused work, run the relevant package script first, then run full verification before handoff when risk warrants it.
 
-## Search And Orientation
-
-- Prefer `rg --files` to list files and `rg "<term>"` for text search.
-- Use `semble search` for semantic code orientation when naming is unclear, for example: `semble search "package publishing verification workflow"`.
-- Useful structural commands:
-  - `bun pm ls --all` for dependency graph inspection.
-  - `find packages -maxdepth 2 -name package.json -print` for package inventory.
-  - `git status --short` before and after edits.
-
 ## Repository Standards
 
-- Follow Clean Code principles: clear names, small focused modules, single-purpose functions/components/modules, low duplication, explicit boundaries, and tests or docs for non-obvious behavior.
+- Cover non-obvious behavior with tests or docs.
 - Use existing package patterns and root scripts instead of introducing new task runners.
 - Keep changes project-local and avoid unrelated refactors.
 - Package-authored styling must follow the Tailwind rules in `README.md` and repository verifier scripts.
