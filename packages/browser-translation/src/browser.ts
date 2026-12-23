@@ -351,7 +351,13 @@ let transformersModulePromise: Promise<TransformersModule> | undefined;
 
 function importTransformers(): Promise<TransformersModule> {
   const moduleUrl = DEFAULT_TRANSFORMERS_MODULE_URL;
-  transformersModulePromise ??= import(/* @vite-ignore */ moduleUrl) as Promise<TransformersModule>;
+  transformersModulePromise ??= (
+    import(/* @vite-ignore */ moduleUrl) as Promise<TransformersModule>
+  ).catch((error: unknown) => {
+    // Keep only a successful load, so that a retry after a network failure can succeed.
+    transformersModulePromise = undefined;
+    throw error;
+  });
   return transformersModulePromise;
 }
 

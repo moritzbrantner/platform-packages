@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 import {
   browserTranslationCapabilities,
@@ -248,6 +248,31 @@ describe("browser translation adapter", () => {
         targetLanguage: "en",
       }),
     ).rejects.toThrow("empty or malformed translation");
+  });
+
+  test("loads the runtime again after a failed download", async () => {
+    const runtimeUrl = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.2.0";
+    const adapter = createBrowserTranslationAdapter({ webGpuAvailable: async () => true });
+    const translate = () =>
+      adapter.translateSegments([{ id: 1, text: "Hallo" }], {
+        sourceLanguage: "de",
+        targetLanguage: "en",
+      });
+
+    vi.doMock(runtimeUrl, () => {
+      throw new Error("offline");
+    });
+    await expect(translate()).rejects.toThrow("Unable to load browser translation model");
+
+    vi.doMock(runtimeUrl, () => ({
+      pipeline: async () => async () => [{ translation_text: "Hello" }],
+    }));
+
+    try {
+      expect((await translate()).segments).toEqual([{ id: 1, text: "Hello" }]);
+    } finally {
+      vi.doUnmock(runtimeUrl);
+    }
   });
 
   test("empty segment input does not load a model", async () => {
