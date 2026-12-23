@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 import {
   CollaborationOverviewView,
@@ -101,6 +101,69 @@ describe("@moritzbrantner/collaboration", () => {
 
     expect(kanban?.directActiveCollaboratorCount).toBe(1);
     expect(kanban?.directActiveCollaborators[0]?.displayName).toBe("Lee");
+  });
+
+  describe("after two peers moved folders into each other", () => {
+    function mergeOpposingMoves() {
+      const base = createCollaborationStore({
+        actorId: "base-actor",
+        now: () => "2026-04-16T10:00:00.000Z",
+      });
+      base.addObject({ id: "drafts", kind: "folder", name: "Drafts" });
+      base.addObject({ id: "ideas", kind: "folder", name: "Ideas" });
+
+      const left = base.fork("left-actor");
+      const right = base.fork("right-actor");
+      left.upsertObject({ id: "drafts", name: "Drafts", parentId: "ideas" });
+      right.upsertObject({ id: "ideas", name: "Ideas", parentId: "drafts" });
+      left.merge(right);
+      right.merge(left);
+
+      return { left, right };
+    }
+
+    test("keeps both folders in every peer's overview", () => {
+      const { left, right } = mergeOpposingMoves();
+
+      for (const store of [left, right]) {
+        expect(store.overview().rows.map((row) => [row.id, row.depth, row.path])).toEqual([
+          ["drafts", 0, "Drafts"],
+          ["ideas", 1, "Drafts/Ideas"],
+        ]);
+      }
+    });
+
+    test("still accepts new children and lets a move repair the cycle", () => {
+      const { left } = mergeOpposingMoves();
+
+      left.addObject({ id: "note", kind: "document", name: "Note", parentId: "ideas" });
+      left.upsertObject({ id: "ideas", name: "Ideas", parentId: null });
+
+      expect(left.overview().rows.map((row) => row.path)).toEqual([
+        "Ideas",
+        "Ideas/Drafts",
+        "Ideas/Note",
+      ]);
+    });
+
+    test("removes one folder and moves the other to the top level", () => {
+      const { left } = mergeOpposingMoves();
+
+      left.removeObject("drafts");
+
+      expect(left.getDocument().objects.ideas?.parentId).toBeNull();
+      expect(left.overview().rows.map((row) => row.path)).toEqual(["Ideas"]);
+    });
+  });
+
+  test("accepts readable actor ids where Buffer does not exist", () => {
+    vi.stubGlobal("Buffer", undefined);
+
+    try {
+      expect(createCollaborationStore({ actorId: "Zoë" }).actorId).toBe("7a6fc3ab");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   test("renders table and tree overviews", () => {
