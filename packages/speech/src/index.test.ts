@@ -312,6 +312,73 @@ describe("@moritzbrantner/speech utilities", () => {
     await closePromise;
   });
 
+  test("drops only waiting chunks and settles every send when the buffer overflows", async () => {
+    const sent: number[] = [];
+    const finishSend: Array<() => void> = [];
+    const settled: number[] = [];
+    const session = await createBufferedStreamingSession({
+      transcriber: {
+        async openSession() {
+          return {
+            async sendAudioChunk({ chunkIndex }) {
+              sent.push(chunkIndex ?? -1);
+              await new Promise<void>((resolve) => finishSend.push(resolve));
+            },
+            async close() {},
+          };
+        },
+      },
+      maxPendingChunks: 1,
+      onResult() {},
+    });
+
+    const send = (chunkIndex: number) =>
+      void session
+        .sendAudioChunk({ audio: new Blob(["a"]), chunkIndex })
+        .then(() => settled.push(chunkIndex));
+
+    send(0);
+    await vi.waitFor(() => expect(sent).toEqual([0]));
+    send(1);
+    send(2);
+    finishSend[0]?.();
+    await vi.waitFor(() => expect(sent).toEqual([0, 2]));
+    finishSend[1]?.();
+    await vi.waitFor(() => expect([...settled].sort()).toEqual([0, 1, 2]));
+  });
+
+  test("reports a failed reconnect and connects again for a later chunk", async () => {
+    const onError = vi.fn();
+    let online = true;
+    let disconnect: (() => void) | undefined;
+    const session = await createBufferedStreamingSession({
+      transcriber: {
+        async openSession({ onClose }) {
+          if (!online) {
+            throw new Error("offline");
+          }
+
+          disconnect = onClose;
+          return { async sendAudioChunk() {}, async close() {} };
+        },
+      },
+      reconnect: { attempts: 1, delayMs: 0 },
+      onError,
+      onResult() {},
+    });
+
+    online = false;
+    disconnect?.();
+    await vi.waitFor(() =>
+      expect(onError).toHaveBeenCalledWith(expect.objectContaining({ message: "offline" })),
+    );
+    await expect(session.sendAudioChunk({ audio: new Blob(["a"]) })).rejects.toThrow("offline");
+
+    online = true;
+    await expect(session.sendAudioChunk({ audio: new Blob(["b"]) })).resolves.toBeUndefined();
+    await session.close();
+  });
+
   test("buffers chunks, reconnects, and merges interim segment revisions by id", async () => {
     const sentChunks: number[] = [];
     const emittedResults: Array<{ text: string; segmentCount: number }> = [];

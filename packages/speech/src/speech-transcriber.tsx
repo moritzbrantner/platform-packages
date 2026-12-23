@@ -130,6 +130,8 @@ export function useSpeechTranscriber(
   );
   const closingStreamingSessionRef = useRef<Promise<void> | null>(null);
   const resultSequenceRef = useRef(0);
+  const mountedRef = useRef(false);
+  const startingRef = useRef(false);
 
   useEffect(() => {
     transcriptRef.current = transcript;
@@ -144,7 +146,10 @@ export function useSpeechTranscriber(
   }, [error]);
 
   useEffect(() => {
+    mountedRef.current = true;
+
     return () => {
+      mountedRef.current = false;
       cleanupRecorder();
       void closeStreamingSession();
     };
@@ -449,9 +454,11 @@ export function useSpeechTranscriber(
   }
 
   async function startRecording(): Promise<void> {
-    if (recorderRef.current?.state === "recording") {
+    if (startingRef.current || recorderRef.current?.state === "recording") {
       return;
     }
+
+    startingRef.current = true;
 
     try {
       if (!options.transcriber && !options.streamingTranscriber) {
@@ -463,6 +470,18 @@ export function useSpeechTranscriber(
       const stream = await getMediaDevices().getUserMedia({
         audio: options.audioConstraints ?? true,
       });
+
+      // The permission prompt can outlive the component; nothing could stop the microphone later.
+      if (!mountedRef.current) {
+        for (const track of stream.getTracks()) {
+          track.stop();
+        }
+
+        return;
+      }
+
+      // Owned from here on, so that every failure below releases the microphone.
+      streamRef.current = stream;
       const recorder = createRecorder(stream);
       const handleDataAvailable = (event: Event & { data: Blob }) => {
         void transcribeBlob(event.data);
@@ -480,7 +499,6 @@ export function useSpeechTranscriber(
         handleDataAvailable,
         handleStop,
       };
-      streamRef.current = stream;
       sessionStartRef.current = Date.now();
       chunkIndexRef.current = 0;
       resultSequenceRef.current = 0;
@@ -488,6 +506,15 @@ export function useSpeechTranscriber(
 
       if (options.streamingTranscriber) {
         await ensureStreamingSession();
+
+        // Stopping, a session error, or unmounting released the recorder while the session opened.
+        if (recorderRef.current !== recorder) {
+          if (mountedRef.current) {
+            await closeStreamingSession();
+          }
+
+          return;
+        }
       }
 
       recorder.start(
@@ -497,6 +524,8 @@ export function useSpeechTranscriber(
       setStatus("recording");
     } catch (cause) {
       failWithError(cause);
+    } finally {
+      startingRef.current = false;
     }
   }
 

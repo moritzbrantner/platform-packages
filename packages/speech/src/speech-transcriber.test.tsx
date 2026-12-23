@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { describe, expect, test, vi } from "vitest";
 
 import type { SpeechStreamingTranscriber } from "@moritzbrantner/speech";
-import { SpeechTranscriberPanel } from "@moritzbrantner/speech";
+import { SpeechTranscriberPanel, useSpeechTranscriber } from "@moritzbrantner/speech";
 
 class MockTrack {
   stop = vi.fn();
@@ -223,5 +223,72 @@ describe("@moritzbrantner/speech component", () => {
     await waitFor(() => {
       expect(screen.getByDisplayValue("hello from websocket")).toBeTruthy();
     });
+  });
+
+  test("releases the microphone when it unmounts during the permission prompt", async () => {
+    const mediaStream = new MockMediaStream();
+    const mediaRecorderFactory = vi.fn(() => new MockMediaRecorder());
+    let grant: ((stream: MediaStream) => void) | undefined;
+
+    const { unmount } = render(
+      <SpeechTranscriberPanel
+        transcriber={{ transcribe: async () => ({ text: "" }) }}
+        mediaDevices={{
+          getUserMedia: () =>
+            new Promise((resolve) => {
+              grant = resolve;
+            }),
+        }}
+        mediaRecorderFactory={mediaRecorderFactory}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Start recording" }));
+    unmount();
+    await act(async () => grant?.(mediaStream as unknown as MediaStream));
+
+    expect(mediaStream.track.stop).toHaveBeenCalledTimes(1);
+    expect(mediaRecorderFactory).not.toHaveBeenCalled();
+  });
+
+  test("releases the microphone when the recorder cannot be created", async () => {
+    const mediaStream = new MockMediaStream();
+
+    render(
+      <SpeechTranscriberPanel
+        transcriber={{ transcribe: async () => ({ text: "" }) }}
+        mediaDevices={{ getUserMedia: async () => mediaStream as unknown as MediaStream }}
+        mediaRecorderFactory={() => {
+          throw new Error("Unsupported mime type.");
+        }}
+      />,
+    );
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Start recording" }));
+    });
+
+    expect(mediaStream.track.stop).toHaveBeenCalledTimes(1);
+  });
+
+  test("requests the microphone once when recording is started twice", () => {
+    const getUserMedia = vi.fn(() => new Promise<MediaStream>(() => {}));
+    let startRecording: (() => Promise<void>) | undefined;
+
+    function Recorder() {
+      ({ startRecording } = useSpeechTranscriber({
+        transcriber: { transcribe: async () => ({ text: "" }) },
+        mediaDevices: { getUserMedia },
+      }));
+      return null;
+    }
+
+    render(<Recorder />);
+    act(() => {
+      void startRecording?.();
+      void startRecording?.();
+    });
+
+    expect(getUserMedia).toHaveBeenCalledTimes(1);
   });
 });
