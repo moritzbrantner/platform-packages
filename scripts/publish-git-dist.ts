@@ -23,7 +23,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 export const REPOSITORY = "moritzbrantner/platform-packages";
 
 // Workspace packages with a distribution branch. Add a directory here to publish another one.
-export const DIST_PACKAGES = ["packages/i18n"];
+export const DIST_PACKAGES = ["packages/analysis-workbench", "packages/i18n"];
 const DEPENDENCY_FIELDS = ["dependencies", "optionalDependencies", "peerDependencies"] as const;
 
 type PackageManifest = {
