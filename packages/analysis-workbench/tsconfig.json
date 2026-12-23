@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "ignoreDeprecations": "6.0",
+    "jsx": "react-jsx",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "paths": {
+      "@moritzbrantner/analysis-workbench": ["./src/index.ts"],
+      "@moritzbrantner/analysis-workbench/primitives": ["./src/primitives.tsx"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx"]
+}

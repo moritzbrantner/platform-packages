@@ -79,7 +79,7 @@ test("publishing guide describes the full workspace release path", () => {
   expect(publishingGuide).toContain("Release-readiness categories");
   expect(publishingGuide).toContain("github:moritzbrantner/ui#<full-40-char-dist-sha>");
   expect(publishingGuide).toContain("branches/dist/<repo>");
-  expect(publishingGuide).toContain("cannot be pinned this way");
+  expect(publishingGuide).toContain("`DIST_PACKAGES` in `scripts/publish-git-dist.ts`");
   expect(publishingGuide).not.toContain("_authToken=${GH_PACKAGES_TOKEN}");
 });
 

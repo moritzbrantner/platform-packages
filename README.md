@@ -31,6 +31,7 @@ local JavaScript inference.
 
 | Package                                         | Status            | Notes                                                                       |
 | ----------------------------------------------- | ----------------- | --------------------------------------------------------------------------- |
+| `@moritzbrantner/analysis-workbench`            | experimental      | Operation workbench shared by the analysis repositories.                    |
 | `@moritzbrantner/auth-contract`                 | experimental      | Implemented or incubating runtime package outside the scaffold release set. |
 | `@moritzbrantner/browser-translation`           | experimental      | WebGPU-only browser translation adapter with curated pair/model resolution. |
 | `@moritzbrantner/card-games`                    | experimental      | Implemented or incubating runtime package outside the scaffold release set. |

@@ -70,6 +70,17 @@
         "vite": "^8.0.8",
       },
     },
+    "packages/analysis-workbench": {
+      "name": "@moritzbrantner/analysis-workbench",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@types/react": "19.2.15",
+        "react": "19.3.1",
+      },
+      "peerDependencies": {
+        "react": "^19.0.0",
+      },
+    },
     "packages/auth-contract": {
       "name": "@moritzbrantner/auth-contract",
       "version": "0.1.1",
@@ -724,6 +735,8 @@
     "@maplibre/vt-pbf": ["@maplibre/vt-pbf@4.3.5", "", { "dependencies": { "@mapbox/point-geometry": "^1.1.0", "@types/geojson": "^7946.0.16", "pbf": "^5.2.1" } }, "sha512-2loiHy9DHRxNihvx59J1S8xl2xf75DztBQjkrWeBiO7sv7yP0i8CrPH9zN/x594APWnQMxWe7dnmJaG8MeeXvA=="],
 
     "@moenarch/editor-core": ["@moenarch/editor-core@github:moritzbrantner/editor-core#5bfcb28", { "peerDependencies": { "react": "^19.0.0" }, "optionalPeers": ["react"] }, "moritzbrantner-editor-core-5bfcb28", "sha512-nhdiyFT0NxpY7KhqwU7BEqNyb0uTj2WMOXCPMP0mHvLQP05TiJbDX9Xc9Z3ELanyDvJXw1MJVRhQoX7zM/6rDA=="],
+
+    "@moritzbrantner/analysis-workbench": ["@moritzbrantner/analysis-workbench@workspace:packages/analysis-workbench"],
 
     "@moritzbrantner/auth-contract": ["@moritzbrantner/auth-contract@workspace:packages/auth-contract"],
 

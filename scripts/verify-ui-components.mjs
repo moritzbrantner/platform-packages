@@ -5,6 +5,9 @@ const [, , ...rawDirs] = process.argv;
 const targetDirs =
   rawDirs.length > 0 ? rawDirs : ["packages", "examples/playground", "pages/flat-design"];
 const exts = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs"]);
+// The analysis workbench runs in Tailwind 3 applications, which cannot use the Tailwind 4 based
+// @moritzbrantner/ui. Its primitives own the one native button the rest of the package uses.
+const nativeButtonOwners = ["packages/analysis-workbench/src/primitives.tsx"];
 const forbiddenElementPattern = /<button[\s>]/;
 
 function shouldSkipDir(dirPath) {
@@ -37,6 +40,10 @@ function visit(targetPath) {
   }
 
   if (!exts.has(path.extname(targetPath))) {
+    return;
+  }
+
+  if (nativeButtonOwners.includes(path.relative(".", targetPath).split(path.sep).join("/"))) {
     return;
   }
 

@@ -93,11 +93,11 @@ Find each revision with `gh api repos/moritzbrantner/<repo>/branches/dist/<repo>
 
 When refreshing the playground, update the root development pins, the playground and the standalone Flat Design Pages site together. The workspace overrides align published UI ranges and older built editor pins to one UI and Graph Editor instance. Keep the public package ranges intact. Regenerate `bun.lock`, run `bun test scripts/editor-distributions.test.ts` with scripts disabled on install, then verify the normal frozen install and build.
 
-Packages that live under `platform-packages/packages/*` cannot be pinned this way: bun cannot install a subdirectory of a git repository. A consumer that needs one of them must move to that package's standalone repository (for example `moritzbrantner/ui` instead of the legacy `packages/ui` 0.x line), or the package must first be extracted into its own repository. The GitHub Packages publishing described above remains for existing releases, but no consumer may depend on it.
+Bun cannot install a subdirectory of a Git repository, so a package under `platform-packages/packages/*` needs a distribution branch before a consumer can pin it. Add its directory to `DIST_PACKAGES` in `scripts/publish-git-dist.ts`. After the merge the `Package distribution` workflow pushes the built package to `dist/<name>`; find the commit with `gh api repos/moritzbrantner/platform-packages/branches/dist%2F<name> --jq .commit.sha` and pin it as `github:moritzbrantner/platform-packages#<commit>`. The distributed packages are `analysis-workbench` and `i18n`. The GitHub Packages publishing described above remains for existing releases, but no consumer may depend on it.
 
 For the maintained scaffold family, consumer repos should adopt these first:
 
 - `@moritzbrantner/ui` from the standalone `moritzbrantner/ui` repository
 - `@moritzbrantner/storytelling` from the standalone `moritzbrantner/storytelling` repository
 
-`@moritzbrantner/oxfmt-config` and `@moritzbrantner/typescript-config` still live only under `packages/*`, so they have no supported consumer install path until each is extracted into its own repository. Consumers keep local copies of that config until then.
+`@moritzbrantner/oxfmt-config` and `@moritzbrantner/typescript-config` still live only under `packages/*`, so they have no supported consumer install path until each gets a distribution branch. Consumers keep local copies of that config until then.
