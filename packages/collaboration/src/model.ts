@@ -268,12 +268,13 @@ export function createCollaborationOverview(
     });
   }
 
+  const cycleRootIds = findCycleRootIds(nodesById);
   const roots = Array.from(nodesById.values()).filter(
-    (node) => !node.parentId || !nodesById.has(node.parentId),
+    (node) => !node.parentId || !nodesById.has(node.parentId) || cycleRootIds.has(node.id),
   );
 
   for (const node of nodesById.values()) {
-    if (!node.parentId) {
+    if (!node.parentId || cycleRootIds.has(node.id)) {
       continue;
     }
 
@@ -299,7 +300,7 @@ export function createCollaborationOverview(
   };
 
   for (const root of roots) {
-    accumulator.roots.push(finalizeOverviewNode(root, collaborators, document, accumulator, 0));
+    accumulator.roots.push(finalizeOverviewNode(root, collaborators, null, accumulator, 0));
   }
 
   return {
@@ -320,6 +321,41 @@ export function createCollaborationOverview(
       )
       .sort(compareCollaborator),
   };
+}
+
+/**
+ * Each peer only validates moves against its own copy, so merging "A into B" with "B into A"
+ * yields a parent cycle that no root reaches. Picks the smallest id of every cycle, so that all
+ * peers show the same objects at the top level.
+ */
+function findCycleRootIds(
+  nodesById: ReadonlyMap<string, Pick<OverviewWorkingNode, "id" | "parentId">>,
+): Set<string> {
+  const cycleRootIds = new Set<string>();
+  const checked = new Set<string>();
+
+  for (const start of nodesById.values()) {
+    const trail: string[] = [];
+    const onTrail = new Set<string>();
+    let node: Pick<OverviewWorkingNode, "id" | "parentId"> | undefined = start;
+
+    while (node && !checked.has(node.id) && !onTrail.has(node.id)) {
+      trail.push(node.id);
+      onTrail.add(node.id);
+      node = node.parentId ? nodesById.get(node.parentId) : undefined;
+    }
+
+    if (node && onTrail.has(node.id)) {
+      const cycle = trail.slice(trail.indexOf(node.id));
+      cycleRootIds.add(cycle.reduce((smallest, id) => (id < smallest ? id : smallest)));
+    }
+
+    for (const id of trail) {
+      checked.add(id);
+    }
+  }
+
+  return cycleRootIds;
 }
 
 function createStoreFromDoc(
@@ -429,7 +465,7 @@ function createStoreFromDoc(
               continue;
             }
 
-            child.parentId = parentId;
+            child.parentId = parentId === childId ? null : parentId;
             child.updatedAt = updatedAt;
           }
         }
@@ -697,12 +733,14 @@ function validateParentRelationship(
   }
 
   let cursor = parent.parentId;
+  const visited = new Set<string>();
 
-  while (cursor) {
+  while (cursor && !visited.has(cursor)) {
     if (cursor === objectId) {
       throw new Error(`Object ${objectId} cannot move under its own descendant ${parentId}.`);
     }
 
+    visited.add(cursor);
     cursor = document.objects[cursor]?.parentId ?? null;
   }
 }
@@ -713,15 +751,17 @@ function collectDescendantIds(
 ): string[] {
   const descendants: string[] = [];
   const queue = [objectId];
+  const visited = new Set(queue);
 
   while (queue.length > 0) {
     const parentId = queue.shift() as string;
 
     for (const object of Object.values(document.objects)) {
-      if (object.parentId !== parentId) {
+      if (object.parentId !== parentId || visited.has(object.id)) {
         continue;
       }
 
+      visited.add(object.id);
       descendants.push(object.id);
       queue.push(object.id);
     }
@@ -733,11 +773,12 @@ function collectDescendantIds(
 function finalizeOverviewNode(
   node: OverviewWorkingNode,
   collaborators: Record<string, Collaborator>,
-  document: CollaborationDocument | Automerge.Doc<CollaborationDocument>,
+  parentPath: string | null,
   accumulator: OverviewAccumulator,
   depth: number,
 ): CollaborationOverviewNode {
   node.depth = depth;
+  node.path = parentPath === null ? node.name : `${parentPath}/${node.name}`;
   const insertionIndex = accumulator.rows.length;
 
   for (const collaboratorId of node.directActiveCollaboratorIds) {
@@ -747,7 +788,7 @@ function finalizeOverviewNode(
   node.totalActiveSessionCount = node.directActiveSessionCount;
 
   const children = node.children.map((child) =>
-    finalizeOverviewNode(child, collaborators, document, accumulator, depth + 1),
+    finalizeOverviewNode(child, collaborators, node.path, accumulator, depth + 1),
   );
 
   for (const child of node.children) {
@@ -773,7 +814,7 @@ function finalizeOverviewNode(
     kind: node.kind,
     name: node.name,
     parentId: node.parentId,
-    path: buildPath(document, node.id),
+    path: node.path,
     totalActiveCollaborators: Array.from(node.totalActiveCollaboratorIds)
       .map((collaboratorId) =>
         toOverviewCollaborator(collaborators[collaboratorId], collaboratorId),
@@ -786,23 +827,6 @@ function finalizeOverviewNode(
   accumulator.rows.splice(insertionIndex, 0, finalizedNode);
 
   return finalizedNode;
-}
-
-function buildPath(
-  document: CollaborationDocument | Automerge.Doc<CollaborationDocument>,
-  objectId: string,
-): string {
-  const path: string[] = [];
-  let cursor: CollaborationObject | undefined = document.objects[objectId];
-  const visited = new Set<string>();
-
-  while (cursor && !visited.has(cursor.id)) {
-    visited.add(cursor.id);
-    path.unshift(cursor.name);
-    cursor = cursor.parentId ? document.objects[cursor.parentId] : undefined;
-  }
-
-  return path.join("/");
 }
 
 function compareOverviewNode(left: OverviewWorkingNode, right: OverviewWorkingNode): number {
@@ -865,7 +889,9 @@ function normalizeActorId(actorId: string | undefined): string | undefined {
     return trimmed;
   }
 
-  return Buffer.from(trimmed, "utf8").toString("hex");
+  return Array.from(new TextEncoder().encode(trimmed), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
 }
 
 function isCollaborationStore(
