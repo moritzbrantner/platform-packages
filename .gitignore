@@ -26,3 +26,4 @@ packages/*/storybook-static/
 !/vendor/prebuilt/maps/dist/
 !/vendor/prebuilt/maps/dist/**
 target/
+__pycache__/
