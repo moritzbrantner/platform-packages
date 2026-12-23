@@ -48,6 +48,8 @@ export async function createBufferedStreamingSession(
   let mergedSegments: TranscriptSegment[] = [];
   let session: SpeechStreamingTranscriptionSession | null = null;
   let sessionPromise: Promise<SpeechStreamingTranscriptionSession> | null = null;
+  // Kept outside `pending` so that the queue limit can only drop chunks that are still waiting.
+  let sending: PendingChunk | undefined;
 
   const sessionOptions: SpeechStreamingSessionOptions = {
     language: options.language,
@@ -70,7 +72,9 @@ export async function createBufferedStreamingSession(
       }
 
       attempts += 1;
-      void reopenAfterDelay(reconnectOptions?.delayMs ?? 0);
+      reopenAfterDelay(reconnectOptions?.delayMs ?? 0).catch((error: unknown) => {
+        options.onError?.(toError(error));
+      });
     },
     onResult: (result) => {
       mergedSegments = updateSegments(
@@ -117,13 +121,15 @@ export async function createBufferedStreamingSession(
       closed = true;
       intentionalClose = true;
 
+      sending?.resolve();
+
       while (pending.length > 0) {
         pending.shift()?.resolve();
       }
 
       if (sessionPromise) {
-        const activeSession = await sessionPromise;
-        await activeSession.close();
+        const activeSession = await sessionPromise.catch(() => null);
+        await activeSession?.close();
       }
     },
   };
@@ -134,13 +140,22 @@ export async function createBufferedStreamingSession(
     }
 
     if (!sessionPromise) {
-      sessionPromise = Promise.resolve(options.transcriber.openSession(sessionOptions)).then(
+      const opening = Promise.resolve(options.transcriber.openSession(sessionOptions)).then(
         (openedSession) => {
           session = openedSession;
           void flush();
           return openedSession;
         },
+        (error: unknown) => {
+          // Forget the failure so that the next chunk can try to connect again.
+          if (sessionPromise === opening) {
+            sessionPromise = null;
+          }
+
+          throw error;
+        },
       );
+      sessionPromise = opening;
     }
 
     return sessionPromise;
@@ -154,26 +169,30 @@ export async function createBufferedStreamingSession(
     flushing = true;
 
     try {
-      while (pending.length > 0 && !closed) {
-        const next = pending[0];
-        const activeSession = await ensureSession();
+      while (!closed) {
+        sending ??= pending.shift();
+
+        if (!sending) {
+          return;
+        }
 
         try {
-          await activeSession.sendAudioChunk(next.request);
-          pending.shift();
-          next.resolve();
+          const activeSession = await ensureSession();
+          await activeSession.sendAudioChunk(sending.request);
+          sending.resolve();
         } catch (error) {
-          if (canReconnect(reconnectOptions, attempts)) {
+          if (!closed && canReconnect(reconnectOptions, attempts)) {
             attempts += 1;
             session = null;
             sessionPromise = null;
-            await reopenAfterDelay(reconnectOptions?.delayMs ?? 0);
+            await wait(reconnectOptions?.delayMs ?? 0);
             continue;
           }
 
-          pending.shift();
-          next.reject(toError(error));
+          sending.reject(toError(error));
         }
+
+        sending = undefined;
       }
     } finally {
       flushing = false;
@@ -181,16 +200,20 @@ export async function createBufferedStreamingSession(
   }
 
   async function reopenAfterDelay(delayMs: number): Promise<void> {
-    if (delayMs > 0) {
-      await new Promise((resolve) => {
-        setTimeout(resolve, delayMs);
-      });
-    }
+    await wait(delayMs);
 
     if (!closed) {
       await ensureSession();
       await flush();
     }
+  }
+}
+
+async function wait(delayMs: number): Promise<void> {
+  if (delayMs > 0) {
+    await new Promise((resolve) => {
+      setTimeout(resolve, delayMs);
+    });
   }
 }
 
