@@ -11,8 +11,7 @@ export default defineConfig({
     trace: "on-first-retry",
   },
   webServer: {
-    command:
-      `bun run --filter @moritzbrantner/playground build && bun run --filter @moritzbrantner/playground preview -- --host 127.0.0.1 --port ${port} --strictPort`,
+    command: `bun run --filter @moritzbrantner/playground build && bun run --filter @moritzbrantner/playground preview -- --host 127.0.0.1 --port ${port} --strictPort`,
     url: baseURL,
     reuseExistingServer: false,
     timeout: 120_000,
