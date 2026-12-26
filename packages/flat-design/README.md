@@ -49,7 +49,7 @@ const frame = renderFlatSceneFrameToSvg(imported.scene, 1_250);
 const animation = renderFlatSceneAnimationToSvg(imported.scene);
 ```
 
-For a file-oriented editor surface, use `FlatSvgSceneEditor`. It keeps the normal `FlatSceneEditor` controlled-scene contract and adds SVG import, frame-time selection, static-frame download, animated-SVG download, and import compatibility notes.
+For a file-oriented editor surface, use `FlatSvgSceneEditor`. It is the workbench with the same controlled-scene contract, plus an import dialog that says which SVG features are kept, a report of what an import dropped, and an export dialog for animated SVG or one still frame with a preview and a file name.
 
 ## Quick start
 

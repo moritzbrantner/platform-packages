@@ -5,4 +5,5 @@
 
 @source "./**/*.{ts,tsx}";
 @source "../../../packages/card-games/src/**/*.{ts,tsx}";
+@source "../../../packages/flat-design/src/**/*.{ts,tsx}";
 @source "../../../packages/storytelling/src/**/*.{ts,tsx}";
