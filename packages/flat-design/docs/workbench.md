@@ -1,27 +1,29 @@
 # Flat-design workbench
 
-`FlatDesignWorkbench` is the direct-manipulation editor for `FlatDesignScene`. `FlatSceneEditor` remains available for compatibility and form-oriented editing.
+`FlatDesignWorkbench` is the direct-manipulation editor for `FlatDesignScene`. `FlatSceneEditor` remains available for compatibility and form-oriented editing. `FlatSvgSceneEditor` is the workbench plus SVG import and export dialogs.
 
-The workbench deliberately executes scene changes through the same immutable command layer exported by `applyFlatEditorCommand()`. Canvas gestures, toolbar actions, and keyboard actions therefore share mutation semantics.
+The canvas, tools, properties, layers and timeline all edit the same controlled scene. The shortcut list behind the Shortcuts button is the reference for keys.
 
 ## Interaction model
 
-- Drag a rendered shape to move it. Optional grid snapping is applied to the gesture delta.
-- Drag the selected shape's corner handle to resize it.
-- Drag its rotation handle to edit the SVG rotation transform.
-- Shift-click shapes or scene-tree rows for multi-selection.
-- Drag empty canvas space for marquee selection.
-- Arrow keys nudge by 1px; Shift+Arrow nudges by 10px.
-- Undo/redo keeps one snapshot per continuous pointer gesture instead of one entry per pointer move.
+- Pick a tool and drag to draw. A click, or Enter while the canvas has focus, places a shape of a standard size. The editor then returns to Select with the new shape selected.
+- A click selects a whole top-level figure. A double click selects a part inside the selected group.
+- Corner handles resize in the shape's own directions, so a turned shape keeps its angles. Lines have one handle per end.
+- Snapping lines up edges and middles with other shapes and the page, and falls back to the grid when nothing is near. Matching lines are shown.
+- One continuous drag, one run of typing in a field and one pass through a colour picker are each one undo step. Escape during a drag puts everything back.
+- A scene the host replaces from outside, such as an import or a reset, is one undo step too.
+- With the Select tool a finger on empty canvas scrolls the page; on a shape it moves the shape. Drawing tools take the whole gesture.
 
-## Authoring tools
+Hide and lock are editor-session state for layers and top-level shapes. They do not change SVG output or the persisted document.
 
-The toolbar creates editable rectangles, circles, ellipses, lines, polygons, and paths directly. Hosts can continue supplying packaged figure definitions through `availableFigures`.
+## Geometry the workbench writes
 
-The layer panel supports create, rename, delete, and drag-to-reorder. Selected nodes can move across layers. Hide/lock controls are intentionally editor-session state rather than authored scene data, so they do not change SVG output or the persisted document contract.
+New shapes have their origin in the middle of their box and a short `translate(…) rotate(…) scale(…)` transform. Motion scales and turns around that origin. A shape that is resized, or gets its first motion, is moved to this form without changing how it looks at rest. Shapes with raw `animations` or an explicit `rotateCenter` keep their origin.
 
-Sibling selections can be grouped into a `FlatGroup`, and selected groups can be ungrouped again. The existing typed motion timeline remains available in the workbench inspector.
+Resizing a rectangle, circle, ellipse, line or polygon changes its geometry, so its stroke width stays the same. Paths and groups get a scale transform.
 
-## SVG editor
+## Animation
 
-`FlatSvgSceneEditor` now composes `FlatDesignWorkbench` with the loss-aware SVG import and deterministic static/animated SVG export toolbar. This keeps A2 sampling authoritative and does not introduce a second rendering or timing model.
+The canvas shows the scene sampled at the playhead with `sampleFlatSceneAtTime()`, the same function that exports a still frame. It does not run SVG animation elements. The preview is as long as the longest motion in the scene and then starts over.
+
+Ready-made motions are stored as timeline motion, so their keyframes can be edited. Changing a value at the playhead adds or updates the keyframe there. With "Record moves" on, dragging or nudging a shape does the same instead of changing its resting position.
