@@ -766,7 +766,7 @@ export function FlatWorkbenchView({
         <div
           role="toolbar"
           aria-label="Drawing tools"
-          className="grid grid-cols-4 gap-1 rounded-xl border border-border/60 bg-background/80 p-1 sm:grid-cols-8"
+          className="grid grid-cols-4 gap-1 rounded-xl border border-border/60 bg-background/80 p-1 sm:grid-cols-8 lg:grid-cols-4 xl:grid-cols-8"
         >
           {tools.map((item) => {
             const active = item.tool === tool;

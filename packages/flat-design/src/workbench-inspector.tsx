@@ -62,7 +62,19 @@ function toHex(color: string | undefined) {
     return value.toLowerCase();
   }
   const short = /^#([0-9a-f])([0-9a-f])([0-9a-f])$/i.exec(value);
-  return short ? `#${short[1]}${short[1]}${short[2]}${short[2]}${short[3]}${short[3]}` : undefined;
+  if (short) {
+    return `#${short[1]}${short[1]}${short[2]}${short[2]}${short[3]}${short[3]}`;
+  }
+  if (!value || value === "none" || value.startsWith("url(") || typeof document === "undefined") {
+    return undefined;
+  }
+  // A canvas turns any CSS colour name or function into its hex code.
+  const context = document.createElement("canvas").getContext("2d");
+  if (!context) {
+    return undefined;
+  }
+  context.fillStyle = value;
+  return /^#[0-9a-f]{6}$/.test(context.fillStyle) ? context.fillStyle : undefined;
 }
 
 function isColor(value: string) {
