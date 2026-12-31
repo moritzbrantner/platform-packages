@@ -16,10 +16,10 @@
     "packages/upload-playbook"
   ],
   "overrides": {
-    "@moritzbrantner/ui": "github:moritzbrantner/ui#6b0d9688b6289134d80a71fc11efcf20e821da22",
+    "@moritzbrantner/ui": "github:moritzbrantner/ui#c6870ce587a3affede0da2f988676c81189e7c69",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "@moritzbrantner/graph-editor": "github:moritzbrantner/graph-editor#31d8f30f47642e1b4137e331cc91eaa99d367c3a"
+    "@moritzbrantner/graph-editor": "github:moritzbrantner/graph-editor#55f9ab5a55fcbc65f4dfaf903c952ef2d1a299a8"
   },
   "scripts": {
     "build": "turbo run build",
@@ -51,9 +51,9 @@
   "devDependencies": {
     "@changesets/changelog-github": "1.0.1",
     "@changesets/cli": "3.2.0",
-    "@moenarch/editor-core": "github:moritzbrantner/editor-core#5bfcb28a8532a4eb4084e9397b4faad9f9db9277",
-    "@moritzbrantner/graph-editor": "github:moritzbrantner/graph-editor#31d8f30f47642e1b4137e331cc91eaa99d367c3a",
-    "@moritzbrantner/ui": "github:moritzbrantner/ui#6b0d9688b6289134d80a71fc11efcf20e821da22",
+    "@moenarch/editor-core": "github:moritzbrantner/editor-core#b59950b84a46c00870eda3e1c309ee4677d06a9b",
+    "@moritzbrantner/graph-editor": "github:moritzbrantner/graph-editor#55f9ab5a55fcbc65f4dfaf903c952ef2d1a299a8",
+    "@moritzbrantner/ui": "github:moritzbrantner/ui#c6870ce587a3affede0da2f988676c81189e7c69",
     "@playwright/test": "1.66.1",
     "@testing-library/react": "16.3.3",
     "@types/node": "26.6.12",
